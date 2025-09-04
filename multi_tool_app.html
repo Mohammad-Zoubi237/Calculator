@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="app_title">Multi-Tool Application</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: linear-gradient(to right, black, white);
+            color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+        .container {
+            background-color: rgba(0, 0, 0, 0.6); /* Darker for contrast on black-to-white */
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            color: #ffffff; /* Ensure text is visible on dark container */
+        }
+        .container[dir="rtl"] {
+            text-align: right;
+        }
+        .container[dir="rtl"] .input-group {
+            text-align: right;
+        }
+        h1 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        .language-selector {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        .language-selector select {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .language-selector option {
+            background-color: #333;
+            color: white;
+        }
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        input::placeholder {
+            color: #ccc;
+        }
+        select option {
+            background-color: #444;
+        }
+        button {
+            background-color: #6a11cb; /* A vibrant purple for buttons */
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            width: 100%;
+            margin-top: 10px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background-color: #8e2de2; /* Lighter purple on hover */
+            transform: translateY(-2px);
+        }
+        .tool-button {
+            margin-bottom: 15px;
+        }
+        .result {
+            margin-top: 30px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #2ecc71; /* Bright green for results */
+            min-height: 40px;
+        }
+        .error {
+            color: #e74c3c; /* Red for errors */
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        .back-button {
+            background-color: #555;
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+        .back-button:hover {
+            background-color: #777;
+        }
+        /* Styles for the new currency converter layout */
+        .currency-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .currency-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .swap-button-container {
+            padding-bottom: 14px; /* Aligns button with other inputs */
+        }
+        .swap-button {
+            padding: 10px;
+            font-size: 20px;
+            line-height: 1;
+            background-color: #555;
+            width: auto; /* Override default button width */
+            min-width: 50px;
+        }
+        .swap-button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app-container">
+        <div class="language-selector">
+            <select id="language" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="he">עברית</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="mainMenu">
+            <h1 data-translate="main_menu_title">Main Menu</h1>
+            <button class="tool-button" onclick="showTool('currencyConverter')" data-translate="currency_converter_button">Currency Converter</button>
+            <button class="tool-button" onclick="showTool('bmiCalculator')" data-translate="bmi_calculator_button">BMI Calculator</button>
+            <button class="tool-button" onclick="showTool('gradesCalculator')" data-translate="grades_calculator_button">Grades Calculator</button>
+        </div>
+
+        <!-- Currency Converter -->
+        <div id="currencyConverter" style="display:none;">
+            <h1 data-translate="currency_converter_title">Currency Converter</h1>
+            <div class="input-group">
+                <label for="amount" data-translate="amount">Amount:</label>
+                <input type="number" id="amount" data-translate-placeholder="enter_amount" placeholder="Enter amount" step="0.01">
+            </div>
+            <div class="currency-row">
+                <div class="input-group currency-group">
+                    <label for="fromCurrency" data-translate="from_currency">From Currency:</label>
+                    <select id="fromCurrency"></select>
+                </div>
+                <div class="swap-button-container">
+                    <button onclick="swapCurrencies()" class="swap-button" title="Swap Currencies">&#8644;</button>
+                </div>
+                <div class="input-group currency-group">
+                    <label for="toCurrency" data-translate="to_currency">To Currency:</label>
+                    <select id="toCurrency"></select>
+                </div>
+            </div>
+            <button onclick="convertCurrency()" data-translate="convert_button">Convert</button>
+            <div id="currencyResult" class="result"></div>
+            <div id="currencyError" class="error"></div>
+            <button class="back-button" onclick="showTool('mainMenu')" data-translate="back_to_main_menu">Back to Main Menu</button>
+        </div>
+
+        <!-- BMI Calculator -->
+        <div id="bmiCalculator" style="display:none;">
+            <h1 data-translate="bmi_calculator_title">BMI Calculator</h1>
+            <div class="input-group">
+                <label for="weight" data-translate="weight_kg">Weight (kg):</label>
+                <input type="number" id="weight" data-translate-placeholder="enter_weight" placeholder="Enter weight in kg" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="height" data-translate="height_cm">Height (cm):</label>
+                <input type="number" id="height" data-translate-placeholder="enter_height" placeholder="Enter height in cm" step="0.1">
+            </div>
+            <button onclick="calculateBMI()" data-translate="calculate_button">Calculate BMI</button>
+            <div id="bmiResult" class="result"></div>
+            <div id="bmiError" class="error"></div>
+            <button class="back-button" onclick="showTool('mainMenu')" data-translate="back_to_main_menu">Back to Main Menu</button>
+        </div>
+
+        <!-- Grades Calculator -->
+        <div id="gradesCalculator" style="display:none;">
+            <h1 data-translate="grades_calculator_title">Grades Calculator</h1>
+            <div class="input-group">
+                <label for="grade1" data-translate="exam_score_1">Exam Score 1:</label>
+                <input type="number" id="grade1" data-translate-placeholder="enter_score" placeholder="Enter score 1" min="0" max="100">
+            </div>
+            <div class="input-group">
+                <label for="grade2" data-translate="exam_score_2">Exam Score 2:</label>
+                <input type="number" id="grade2" data-translate-placeholder="enter_score" placeholder="Enter score 2" min="0" max="100">
+            </div>
+            <div class="input-group">
+                <label for="grade3" data-translate="exam_score_3">Exam Score 3:</label>
+                <input type="number" id="grade3" data-translate-placeholder="enter_score" placeholder="Enter score 3" min="0" max="100">
+            </div>
+            <button onclick="calculateGrades()" data-translate="calculate_average_button">Calculate Average</button>
+            <div id="gradesResult" class="result"></div>
+            <div id="gradesError" class="error"></div>
+            <button class="back-button" onclick="showTool('mainMenu')" data-translate="back_to_main_menu">Back to Main Menu</button>
+        </div>
+    </div>
+
+    <script>
+        const exchangeRates = {
+            "USD": { rate: 1.0, name: "United States Dollar" },
+            "EUR": { rate: 0.86, name: "Euro" },
+            "GBP": { rate: 0.74, name: "British Pound" },
+            "JPY": { rate: 148.6671, name: "Japanese Yen" },
+            "ILS": { rate: 3.36, name: "Israeli New Shekel" },
+            "CAD": { rate: 1.38, name: "Canadian Dollar" }
+        };
+
+        const translations = {
+            en: {
+                app_title: "Multi-Tool Application",
+                main_menu_title: "Main Menu",
+                currency_converter_button: "Currency Converter",
+                bmi_calculator_button: "BMI Calculator",
+                grades_calculator_button: "Grades Calculator",
+                back_to_main_menu: "Back to Main Menu",
+
+                currency_converter_title: "Currency Converter",
+                amount: "Amount:",
+                enter_amount: "Enter amount",
+                from_currency: "From Currency:",
+                to_currency: "To Currency:",
+                convert_button: "Convert",
+                error_invalid_amount: "Please enter a valid positive amount.",
+                error_invalid_currency: "Invalid currency selected.",
+
+                bmi_calculator_title: "BMI Calculator",
+                weight_kg: "Weight (kg):",
+                enter_weight: "Enter weight in kg",
+                height_cm: "Height (cm):",
+                enter_height: "Enter height in cm",
+                calculate_button: "Calculate BMI",
+                error_invalid_bmi_input: "Please enter valid positive numbers for weight and height.",
+                bmi_underweight: "Underweight",
+                bmi_normal: "Normal weight",
+                bmi_overweight: "Overweight",
+                bmi_obese: "Obese",
+                bmi_result: "Your BMI is {bmi} ({category}).",
+
+                grades_calculator_title: "Grades Calculator",
+                exam_score_1: "Exam Score 1:",
+                exam_score_2: "Exam Score 2:",
+                exam_score_3: "Exam Score 3:",
+                enter_score: "Enter score",
+                calculate_average_button: "Calculate Average",
+                error_invalid_grades_input: "Please enter valid scores between 0 and 100 for all exams.",
+                grades_result: "Your average score is {average}.",
+            },
+            he: {
+                app_title: "יישום רב-כלים",
+                main_menu_title: "תפריט ראשי",
+                currency_converter_button: "ממיר מטבעות",
+                bmi_calculator_button: "מחשבון BMI",
+                grades_calculator_button: "מחשבון ציונים",
+                back_to_main_menu: "חזרה לתפריט הראשי",
+
+                currency_converter_title: "ממיר מטבעות",
+                amount: "סכום:",
+                enter_amount: "הזן סכום",
+                from_currency: "ממטבע:",
+                to_currency: "למטבע:",
+                convert_button: "המר",
+                error_invalid_amount: "אנא הזן סכום חיובי תקין.",
+                error_invalid_currency: "נבחר מטבע לא תקין.",
+
+                bmi_calculator_title: "מחשבון BMI",
+                weight_kg: "משקל (ק\"ג):",
+                enter_weight: "הזן משקל בק\"ג",
+                height_cm: "גובה (ס\"מ):",
+                enter_height: "הזן גובה בס\"מ",
+                calculate_button: "חשב BMI",
+                error_invalid_bmi_input: "אנא הזן מספרים חיוביים תקינים למשקל וגובה.",
+                bmi_underweight: "תת משקל",
+                bmi_normal: "משקל תקין",
+                bmi_overweight: "עודף משקל",
+                bmi_obese: "השמנת יתר",
+                bmi_result: "ה-BMI שלך הוא {bmi} ({category}).",
+
+                grades_calculator_title: "מחשבון ציונים",
+                exam_score_1: "ציון מבחן 1:",
+                exam_score_2: "ציון מבחן 2:",
+                exam_score_3: "ציון מבחן 3:",
+                enter_score: "הזן ציון",
+                calculate_average_button: "חשב ממוצע",
+                error_invalid_grades_input: "אנא הזן ציונים תקינים בין 0 ל-100 לכל המבחנים.",
+                grades_result: "הציון הממוצע שלך הוא {average}.",
+            },
+            ar: {
+                app_title: "تطبيق متعدد الأدوات",
+                main_menu_title: "القائمة الرئيسية",
+                currency_converter_button: "محول العملات",
+                bmi_calculator_button: "حاسبة مؤشر كتلة الجسم",
+                grades_calculator_button: "حاسبة الدرجات",
+                back_to_main_menu: "العودة إلى القائمة الرئيسية",
+
+                currency_converter_title: "محول العملات",
+                amount: "المبلغ:",
+                enter_amount: "أدخل المبلغ",
+                from_currency: "من العملة:",
+                to_currency: "إلى العملة:",
+                convert_button: "تحويل",
+                error_invalid_amount: "الرجاء إدخال مبلغ إيجابي صالح.",
+                error_invalid_currency: "العملة المحددة غير صالحة.",
+
+                bmi_calculator_title: "حاسبة مؤشر كتلة الجسم",
+                weight_kg: "الوزن (كجم):",
+                enter_weight: "أدخل الوزن بالكجم",
+                height_cm: "الطول (سم):",
+                enter_height: "أدخل الطول بالسم",
+                calculate_button: "احسب مؤشر كتلة الجسم",
+                error_invalid_bmi_input: "الرجاء إدخال أرقام موجبة صحيحة للوزن والطول.",
+                bmi_underweight: "نقص الوزن",
+                bmi_normal: "وزن طبيعي",
+                bmi_overweight: "زيادة الوزن",
+                bmi_obese: "سمنة",
+                bmi_result: "مؤشر كتلة الجسم الخاص بك هو {bmi} ({category}).",
+
+                grades_calculator_title: "حاسبة الدرجات",
+                exam_score_1: "درجة الاختبار 1:",
+                exam_score_2: "درجة الاختبار 2:",
+                exam_score_3: "درجة الاختبار 3:",
+                enter_score: "أدخل الدرجة",
+                calculate_average_button: "احسب المتوسط",
+                error_invalid_grades_input: "الرجاء إدخال درجات صالحة بين 0 و 100 لجميع الاختبارات.",
+                grades_result: "متوسط درجاتك هو {average}.",
+            }
+        };
+
+        function showTool(toolId) {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('currencyConverter').style.display = 'none';
+            document.getElementById('bmiCalculator').style.display = 'none';
+            document.getElementById('gradesCalculator').style.display = 'none';
+
+            document.getElementById(toolId).style.display = 'block';
+
+            // Clear previous results/errors when switching tools
+            document.getElementById('currencyResult').textContent = '';
+            document.getElementById('currencyError').textContent = '';
+            document.getElementById('bmiResult').textContent = '';
+            document.getElementById('bmiError').textContent = '';
+            document.getElementById('gradesResult').textContent = '';
+            document.getElementById('gradesError').textContent = '';
+        }
+
+        function populateCurrencies() {
+            const fromSelect = document.getElementById('fromCurrency');
+            const toSelect = document.getElementById('toCurrency');
+
+            // Clear existing options first
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+
+            for (const code in exchangeRates) {
+                const optionText = `${code} - ${exchangeRates[code].name}`;
+                
+                const fromOption = document.createElement('option');
+                fromOption.value = code;
+                fromOption.textContent = optionText;
+                fromSelect.appendChild(fromOption);
+
+                const toOption = document.createElement('option');
+                toOption.value = code;
+                toOption.textContent = optionText;
+                toSelect.appendChild(toOption);
+            }
+            fromSelect.value = "USD";
+            toSelect.value = "EUR";
+        }
+
+        function changeLanguage(lang) {
+            const container = document.getElementById('app-container');
+            if (lang === 'he' || lang === 'ar') {
+                container.dir = 'rtl';
+            } else {
+                container.dir = 'ltr';
+            }
+
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-translate-placeholder');
+                if (translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+        }
+
+        function convertCurrency() {
+            const amountInput = document.getElementById('amount');
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            const resultDiv = document.getElementById('currencyResult');
+            const errorDiv = document.getElementById('currencyError');
+            const lang = document.getElementById('language').value;
+
+            resultDiv.textContent = '';
+            errorDiv.textContent = '';
+
+            const amount = parseFloat(amountInput.value);
+
+            if (isNaN(amount) || amount <= 0) {
+                errorDiv.textContent = translations[lang].error_invalid_amount;
+                return;
+            }
+
+            if (!exchangeRates[fromCurrency] || !exchangeRates[toCurrency]) {
+                errorDiv.textContent = translations[lang].error_invalid_currency;
+                return;
+            }
+
+            const amountInUSD = amount / exchangeRates[fromCurrency].rate;
+            const convertedAmount = amountInUSD * exchangeRates[toCurrency].rate;
+
+            resultDiv.textContent = `${amount.toFixed(2)} ${fromCurrency} = ${convertedAmount.toFixed(2)} ${toCurrency}`;
+        }
+
+        function swapCurrencies() {
+            const fromSelect = document.getElementById('fromCurrency');
+            const toSelect = document.getElementById('toCurrency');
+            const fromValue = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = fromValue;
+        }
+
+        function calculateBMI() {
+            const weightInput = document.getElementById('weight');
+            const heightInput = document.getElementById('height');
+            const resultDiv = document.getElementById('bmiResult');
+            const errorDiv = document.getElementById('bmiError');
+            const lang = document.getElementById('language').value;
+
+            resultDiv.textContent = '';
+            errorDiv.textContent = '';
+
+            const weight = parseFloat(weightInput.value); // in kg
+            const heightCm = parseFloat(heightInput.value); // in cm
+
+            if (isNaN(weight) || weight <= 0 || isNaN(heightCm) || heightCm <= 0) {
+                errorDiv.textContent = translations[lang].error_invalid_bmi_input;
+                return;
+            }
+
+            const heightM = heightCm / 100; // convert cm to meters
+            const bmi = weight / (heightM * heightM);
+
+            let category = '';
+            if (bmi < 18.5) {
+                category = translations[lang].bmi_underweight;
+            } else if (bmi >= 18.5 && bmi < 24.9) {
+                category = translations[lang].bmi_normal;
+            } else if (bmi >= 25 && bmi < 29.9) {
+                category = translations[lang].bmi_overweight;
+            } else {
+                category = translations[lang].bmi_obese;
+            }
+
+            resultDiv.textContent = translations[lang].bmi_result
+                .replace('{bmi}', bmi.toFixed(2))
+                .replace('{category}', category);
+        }
+
+        function calculateGrades() {
+            const grade1Input = document.getElementById('grade1');
+            const grade2Input = document.getElementById('grade2');
+            const grade3Input = document.getElementById('grade3');
+            const resultDiv = document.getElementById('gradesResult');
+            const errorDiv = document.getElementById('gradesError');
+            const lang = document.getElementById('language').value;
+
+            resultDiv.textContent = '';
+            errorDiv.textContent = '';
+
+            const grade1 = parseFloat(grade1Input.value);
+            const grade2 = parseFloat(grade2Input.value);
+            const grade3 = parseFloat(grade3Input.value);
+
+            if (isNaN(grade1) || grade1 < 0 || grade1 > 100 ||
+                isNaN(grade2) || grade2 < 0 || grade2 > 100 ||
+                isNaN(grade3) || grade3 < 0 || grade3 > 100) {
+                errorDiv.textContent = translations[lang].error_invalid_grades_input;
+                return;
+            }
+
+            const average = (grade1 + grade2 + grade3) / 3;
+
+            resultDiv.textContent = translations[lang].grades_result.replace('{average}', average.toFixed(2));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateCurrencies();
+            changeLanguage('en'); // Set default language to English
+            showTool('mainMenu'); // Show the main menu initially
+        });
+    </script>
+</body>
+</html>
